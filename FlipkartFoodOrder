@@ -1,0 +1,85 @@
+import java.util.*;
+
+class FoodItem{
+    String name;
+    int price;
+    FoodItem(String name, int price){
+        this.name = name;
+        this.price = price;
+    }
+}
+
+class Restaurant{
+    String name;
+    Map<String, Integer> menu;
+    int capacity;
+
+    Restaurant(String name, List<FoodItem> items, int capacity){
+        this.name = name;
+        this.capacity = capacity;
+        this.menu = new HashMap<>();
+        for(FoodItem FoodItem : items){
+            menu.put(item.name, item.price);
+        }
+    }
+
+    public int getItemPrice(String item){
+        return menu.get(item);
+    }
+
+    public  void assignOrder(){ //synchronised
+        capacity--;
+    }
+
+    public boolean hasCapacityAndItem(String item){
+        return this.capacity>0 && menu.containsKey(item);
+    }
+}
+
+class FoodOrderApp{
+    AtomicInteger count = new AtomicInteger(1);
+    List<Restaurant> restaurants = new ArrayList<>();
+
+    public void addRestaurant(String name, List<FoodItem> items, int capacity){
+        restaurants.add(new Restaurant(name, items,capacity));
+    }
+
+    Restaurant selectRestaurant( String item){
+        Restaurant rest = null;
+        int minPrice = Integer.MAX_VALUE;
+        for(Restaurant r : restaurants){
+            if(r.hasCapacityAndItem(item)){
+                int price = r.getItemPrice(item);
+                if(price < minPrice){
+                    minPrice = price;
+                    rest = r;
+                }
+            }
+        }
+        return rest;
+    }
+
+    public void placeOrder(List<String> items, String strategy){
+        String output = "Order Id#" + count++ + " from \"";
+        for(String item : items){
+            Restaurant selected = selectRestaurant(item);
+            if(selected != null){
+                selected.assignOrder();
+                output += selected.name +"\" & \""
+            }else{
+                output = "Item can not be servec."
+                return;
+            }
+        }
+    }
+}
+
+public class Main{
+    public static void main(String[] args){
+        FoodOrderApp foodOrderApp = new FoodOrderApp();
+        foodOrderApp.addRestaurant("A2B", Arrays.asList( new FoodItem("Idly", 40), new FoodItem("Vada", 50)), 4);
+        foodOrderApp.addRestaurant("Rasaganga", Arrays.asList( new FoodItem("Idly", 45), new FoodItem("Set Dosa", 60), new FoodItem("Poori", 25)), 4);
+        foodOrderApp.placeOrder(Arrays.asList("Idly", "Vada"),"lowest_price_strategy");
+    }
+}
+
